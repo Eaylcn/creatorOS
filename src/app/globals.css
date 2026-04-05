@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Primary */
+  --color-primary: #630ED4;
+  --color-primary-container: #7C3AED;
+  --color-primary-fixed: #EADDFF;
+  --color-primary-fixed-dim: #D2BBFF;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #EDE0FF;
+  --color-on-primary-fixed: #25005A;
+  --color-on-primary-fixed-variant: #5A00C6;
+  --color-inverse-primary: #D2BBFF;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Secondary */
+  --color-secondary: #6A4FA0;
+  --color-secondary-container: #C4A7FF;
+  --color-secondary-fixed: #EADDFF;
+  --color-secondary-fixed-dim: #D2BBFF;
+  --color-on-secondary: #FFFFFF;
+  --color-on-secondary-container: #523787;
+  --color-on-secondary-fixed: #25005A;
+  --color-on-secondary-fixed-variant: #523787;
+
+  /* Tertiary */
+  --color-tertiary: #7D3D00;
+  --color-tertiary-container: #A15100;
+  --color-tertiary-fixed: #FFDCC6;
+  --color-tertiary-fixed-dim: #FFB784;
+  --color-on-tertiary: #FFFFFF;
+  --color-on-tertiary-container: #FFE0CD;
+  --color-on-tertiary-fixed: #301400;
+  --color-on-tertiary-fixed-variant: #713700;
+
+  /* Error */
+  --color-error: #BA1A1A;
+  --color-error-container: #FFDAD6;
+  --color-on-error: #FFFFFF;
+  --color-on-error-container: #93000A;
+
+  /* Surface */
+  --color-surface: #F8F9FA;
+  --color-surface-dim: #D9DADB;
+  --color-surface-bright: #F8F9FA;
+  --color-surface-variant: #E1E3E4;
+  --color-surface-tint: #732EE4;
+  --color-surface-container: #EDEEEF;
+  --color-surface-container-low: #F3F4F5;
+  --color-surface-container-high: #E7E8E9;
+  --color-surface-container-highest: #E1E3E4;
+  --color-surface-container-lowest: #FFFFFF;
+
+  /* On Surface */
+  --color-on-surface: #191C1D;
+  --color-on-surface-variant: #4A4455;
+  --color-on-background: #191C1D;
+
+  /* Background */
+  --color-background: #F8F9FA;
+
+  /* Outline */
+  --color-outline: #7B7487;
+  --color-outline-variant: #CCC3D8;
+
+  /* Inverse */
+  --color-inverse-surface: #2E3132;
+  --color-inverse-on-surface: #F0F1F2;
+
+  /* Border Radius */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Font Family */
+  --font-inter: "Inter", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter);
+  background: var(--color-background);
+  color: var(--color-on-surface);
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Glass Panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+}
+
+/* Gradient Button */
+.btn-primary-gradient {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-container));
 }

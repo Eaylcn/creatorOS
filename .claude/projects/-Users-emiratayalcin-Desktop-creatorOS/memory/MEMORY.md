@@ -1,0 +1,11 @@
+- [Kullanıcı Profili](user_profile.md) — Emir, gaming YouTuber + geliştirici, Türkçe UI tercihi
+- [API Maliyet Hassasiyeti](feedback_api_costs.md) — Token israfını minimize et, forced tool call kullan
+- [Beyin Fırtınası Tercihi](feedback_brainstorm.md) — Sorunlarda önce analiz/tartışma, sonra çözüm
+- [Mimari: Supabase Geçişi](project_architecture.md) — localStorage geçici, Supabase hedef, soyutlanmış veri katmanı
+- [API Route Pattern](project_tool_use_pattern.md) — Forced tool call pattern, analyze-video referans implementasyon
+- [Proje Mevcut Durum](project_current_status.md) — Video backend tamam, Shorts/Rakip hâlâ mock
+- [Rapor Stili Tercihi](feedback_rapor_stili.md) — Sade, herkesin anlayacağı dilde rapor; teknik dosya listesi YAZMA
+- [AI Yanıt Defensive Check](feedback_ai_response_defensive.md) — AI response nested alanları undefined gelebilir, fallback kullan
+- [UX Pattern Tercihleri](feedback_ux_patterns.md) — Input collapse, auto-scroll, dar kartları yatay yap, geçmiş TopNavBar'a taşı
+- [Memory Önce Okunmalı](feedback_memory_first.md) — Her konuşma başında MEMORY.md oku, feedback'leri karşılamadan output verme
+- [Geçmiş Yönlendirme](feedback_history_navigation.md) — Geçmiş tıklamalarında doğru sayfa + doğru alanlar, pendingRecord pattern kullan
