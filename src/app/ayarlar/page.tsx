@@ -19,6 +19,18 @@ interface SocialLinks {
   [key: string]: string;
 }
 
+interface CustomLink {
+  id: string;
+  title: string;
+  url: string;
+}
+
+interface SavedNote {
+  id: string;
+  name: string;
+  content: string;
+}
+
 // localStorage helpers
 function loadFromStorage<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -48,9 +60,224 @@ export default function AyarlarPage() {
 
       <div className="space-y-8">
         <SocialMediaSection />
+        <CustomLinksSection />
+        <ThumbnailDefaultSection />
+        <SavedNotesSection />
         <DictionarySection />
         <ProjectsSection />
         <APISettingsSection />
+      </div>
+    </div>
+  );
+}
+
+function CustomLinksSection() {
+  const [links, setLinks] = useState<CustomLink[]>([]);
+  const [newTitle, setNewTitle] = useState("");
+  const [newUrl, setNewUrl] = useState("");
+
+  useEffect(() => {
+    setLinks(loadFromStorage("creatoros_custom_links", []));
+  }, []);
+
+  const save = (updated: CustomLink[]) => {
+    setLinks(updated);
+    saveToStorage("creatoros_custom_links", updated);
+  };
+
+  const addLink = () => {
+    if (!newTitle.trim() || !newUrl.trim()) return;
+    save([...links, { id: Date.now().toString(), title: newTitle.trim(), url: newUrl.trim() }]);
+    setNewTitle("");
+    setNewUrl("");
+  };
+
+  const removeLink = (id: string) => {
+    save(links.filter((l) => l.id !== id));
+  };
+
+  return (
+    <div className="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/[0.15]">
+      <div className="flex items-center gap-3 mb-6">
+        <span className="material-symbols-outlined text-primary">add_link</span>
+        <h3 className="text-lg font-bold">Özel Linkler</h3>
+      </div>
+      <p className="text-[0.6875rem] text-on-surface-variant mb-6">
+        Açıklamalara eklemek istediğiniz özel linkleri buraya ekleyin. Sosyal medya dışındaki linkler (ör: bağış, merch, affiliate) için kullanın.
+      </p>
+
+      {/* Existing Links */}
+      {links.length > 0 && (
+        <div className="space-y-2 mb-4">
+          {links.map((link) => (
+            <div
+              key={link.id}
+              className="flex items-center gap-3 bg-surface-container-low rounded-xl px-4 py-3"
+            >
+              <span className="material-symbols-outlined text-primary text-[18px]">link</span>
+              <span className="text-[0.875rem] font-medium text-on-surface min-w-[120px] shrink-0">
+                {link.title}
+              </span>
+              <span className="text-[0.8125rem] text-on-surface-variant truncate flex-1">
+                {link.url}
+              </span>
+              <button
+                onClick={() => removeLink(link.id)}
+                className="text-on-surface-variant/40 hover:text-error transition-colors shrink-0"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add New Link */}
+      <div className="flex gap-3">
+        <input
+          type="text"
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && addLink()}
+          className="w-40 shrink-0 bg-surface-container-low border-none rounded-xl px-4 py-3 text-on-surface text-[0.875rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50"
+          placeholder="Başlık (ör: Bağış)"
+        />
+        <input
+          type="url"
+          value={newUrl}
+          onChange={(e) => setNewUrl(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && addLink()}
+          className="flex-1 bg-surface-container-low border-none rounded-xl px-4 py-3 text-on-surface text-[0.875rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50"
+          placeholder="Link (ör: https://tiplink.com/kanal)"
+        />
+        <button
+          onClick={addLink}
+          className="btn-primary-gradient text-on-primary px-6 py-3 rounded-xl font-bold hover:opacity-90 transition-opacity flex items-center gap-2 shrink-0"
+        >
+          <span className="material-symbols-outlined text-[18px]">add</span>
+          Ekle
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SavedNotesSection() {
+  const [notes, setNotes] = useState<SavedNote[]>([]);
+  const [newName, setNewName] = useState("");
+  const [newContent, setNewContent] = useState("");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNotes(loadFromStorage("creatoros_saved_notes", []));
+  }, []);
+
+  const save = (updated: SavedNote[]) => {
+    setNotes(updated);
+    saveToStorage("creatoros_saved_notes", updated);
+  };
+
+  const addNote = () => {
+    if (!newName.trim() || !newContent.trim()) return;
+    const note: SavedNote = {
+      id: Date.now().toString(),
+      name: newName.trim(),
+      content: newContent.trim(),
+    };
+    save([...notes, note]);
+    setNewName("");
+    setNewContent("");
+  };
+
+  const deleteNote = (id: string) => {
+    save(notes.filter((n) => n.id !== id));
+    if (expandedId === id) setExpandedId(null);
+  };
+
+  const updateNoteContent = (id: string, content: string) => {
+    save(notes.map((n) => (n.id === id ? { ...n, content } : n)));
+  };
+
+  return (
+    <div className="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/[0.15]">
+      <div className="flex items-center gap-3 mb-6">
+        <span className="material-symbols-outlined text-primary">sticky_note_2</span>
+        <h3 className="text-lg font-bold">Kayıtlı Notlar</h3>
+      </div>
+      <p className="text-[0.6875rem] text-on-surface-variant mb-6">
+        Video analizi sırasında &quot;Ek Notlar&quot; alanında kullanmak üzere hazır notlar kaydedin. Her analizde tek tıkla ekleyin.
+      </p>
+
+      {/* Existing Notes */}
+      {notes.length > 0 && (
+        <div className="space-y-3 mb-6">
+          {notes.map((note) => (
+            <div
+              key={note.id}
+              className="bg-surface-container-low rounded-xl border border-outline-variant/[0.15] overflow-hidden"
+            >
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setExpandedId(expandedId === note.id ? null : note.id)}
+                onKeyDown={(e) => e.key === "Enter" && setExpandedId(expandedId === note.id ? null : note.id)}
+                className="w-full flex items-center justify-between p-4 hover:bg-surface-variant/30 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-primary text-[18px]">
+                    {expandedId === note.id ? "expand_less" : "expand_more"}
+                  </span>
+                  <h4 className="font-bold text-[0.875rem] text-on-surface">{note.name}</h4>
+                  <span className="text-[0.75rem] text-on-surface-variant/60 truncate max-w-[300px]">
+                    {note.content.slice(0, 60)}{note.content.length > 60 ? "..." : ""}
+                  </span>
+                </div>
+                <button
+                  onClick={(e) => { e.stopPropagation(); deleteNote(note.id); }}
+                  className="text-error text-[0.6875rem] font-bold hover:underline"
+                >
+                  Sil
+                </button>
+              </div>
+              {expandedId === note.id && (
+                <div className="px-4 pb-4 border-t border-outline-variant/[0.15]">
+                  <textarea
+                    value={note.content}
+                    onChange={(e) => updateNoteContent(note.id, e.target.value)}
+                    className="w-full bg-surface-container-lowest border-none rounded-xl p-3 mt-3 text-on-surface text-[0.8125rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50 resize-none"
+                    rows={3}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add New Note */}
+      <div className="space-y-3">
+        <input
+          type="text"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-on-surface text-[0.875rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50"
+          placeholder='Not adı (ör: "Sponsor notu", "Genel hatırlatma")'
+        />
+        <textarea
+          value={newContent}
+          onChange={(e) => setNewContent(e.target.value)}
+          className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-on-surface text-[0.875rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50 resize-none"
+          placeholder="Not içeriği..."
+          rows={3}
+        />
+        <button
+          onClick={addNote}
+          disabled={!newName.trim() || !newContent.trim()}
+          className="btn-primary-gradient text-on-primary px-6 py-3 rounded-xl font-bold hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span className="material-symbols-outlined text-[18px]">add</span>
+          Not Kaydet
+        </button>
       </div>
     </div>
   );
@@ -564,6 +791,63 @@ function ProjectCard({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const DEFAULT_THUMBNAIL_NOTE =
+  "Thumbnail'da kullanacağımız karakter, eklenen image üzerindeki T-pose karakter olacak. Karakterin pozunu bu thumbnail fikrine uygun şekilde düzenle, kılıcını kompozisyona uygun bir yere yerleştir. Minecraft art tarzında olsun.";
+
+function ThumbnailDefaultSection() {
+  const [note, setNote] = useState<string>(DEFAULT_THUMBNAIL_NOTE);
+  const [savedFlash, setSavedFlash] = useState(false);
+
+  useEffect(() => {
+    const stored = loadFromStorage<string | null>("creatoros_thumbnail_default_note", null);
+    if (stored !== null) setNote(stored);
+  }, []);
+
+  const save = (value: string) => {
+    setNote(value);
+    saveToStorage("creatoros_thumbnail_default_note", value);
+    setSavedFlash(true);
+    setTimeout(() => setSavedFlash(false), 1500);
+  };
+
+  const restoreDefault = () => save(DEFAULT_THUMBNAIL_NOTE);
+
+  return (
+    <div className="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/[0.15]">
+      <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
+        <div className="flex items-center gap-3">
+          <span className="material-symbols-outlined text-primary">imagesmode</span>
+          <h3 className="text-lg font-bold">Thumbnail Varsayılan Notu</h3>
+        </div>
+        <div className="flex items-center gap-2">
+          {savedFlash && (
+            <span className="text-[0.6875rem] text-primary font-bold flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px]">check</span>
+              Kaydedildi
+            </span>
+          )}
+          <button
+            onClick={restoreDefault}
+            className="text-[0.6875rem] font-bold text-on-surface-variant hover:text-primary transition-colors"
+          >
+            Varsayılana dön
+          </button>
+        </div>
+      </div>
+      <p className="text-[0.6875rem] text-on-surface-variant mb-4">
+        Video Analizi &gt; Küçük Resim Fikirleri&apos;nde &quot;Formatlı Kopyala&quot; butonuna basınca bu not otomatik eklenir. Karakterin (ör: T-pose image üzerindeki karakter) thumbnail&apos;da nasıl kullanılacağını tek seferde yazın.
+      </p>
+      <textarea
+        value={note}
+        onChange={(e) => save(e.target.value)}
+        className="w-full bg-surface-container-low border-none rounded-xl p-4 text-on-surface text-[0.875rem] focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-on-surface-variant/50 resize-none leading-relaxed"
+        placeholder="Ör: Karakter, image üzerindeki T-pose karakter olacak. Pozunu fikre uygun değiştir..."
+        rows={4}
+      />
     </div>
   );
 }

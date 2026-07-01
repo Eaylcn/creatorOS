@@ -98,9 +98,14 @@ export default function VideoAnaliziPage() {
     try {
       const dictionaryEntries = getDictionaryEntries(selectedDicts);
       let socialLinks: Record<string, string> = {};
+      let customLinks: { id: string; title: string; url: string }[] = [];
       try {
         const raw = localStorage.getItem("creatoros_social_links");
         if (raw) socialLinks = JSON.parse(raw);
+      } catch {}
+      try {
+        const raw = localStorage.getItem("creatoros_custom_links");
+        if (raw) customLinks = JSON.parse(raw);
       } catch {}
 
       const res = await fetch("/api/analyze-video", {
@@ -113,6 +118,7 @@ export default function VideoAnaliziPage() {
           dictionaryEntries,
           notes,
           socialLinks,
+          customLinks,
         }),
       });
 

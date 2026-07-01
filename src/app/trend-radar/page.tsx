@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { TrendRadarInput } from "@/components/trend-radar/TrendRadarInput";
 import { TrendRadarResults } from "@/components/trend-radar/TrendRadarResults";
 import { TrendScanLoader } from "@/components/trend-radar/TrendScanLoader";
@@ -17,7 +17,20 @@ export default function TrendRadarPage() {
   const [inputCollapsed, setInputCollapsed] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
-  const { addRecord } = useHistory();
+  const { addRecord, consumePendingRecord, pendingRecord } = useHistory();
+
+  useEffect(() => {
+    const record = consumePendingRecord(["trend-radar"]);
+    if (!record) return;
+    setResult(record.result as TrendRadarResponse);
+    const savedNiche = record.gameName && record.gameName !== "Genel Gaming" ? record.gameName : "";
+    setNiche(savedNiche);
+    setInputCollapsed(true);
+    setError(null);
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }, [pendingRecord, consumePendingRecord]);
 
   const handleSubmit = async () => {
     setLoading(true);

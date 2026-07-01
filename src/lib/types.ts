@@ -1,5 +1,11 @@
 // Video Analysis API types
 
+export interface CustomLink {
+  id: string;
+  title: string;
+  url: string;
+}
+
 export interface VideoAnalysisRequest {
   transcript: string;
   gameName: string;
@@ -7,6 +13,7 @@ export interface VideoAnalysisRequest {
   dictionaryEntries: { wrong: string; correct: string }[];
   notes: string;
   socialLinks: Record<string, string>;
+  customLinks: CustomLink[];
 }
 
 export interface TitleSuggestion {

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSidebar } from "./SidebarContext";
 import { useHistory } from "./HistoryContext";
+import { useTheme } from "./ThemeContext";
 import type { HistoryMode, ShortsGeneratorHistorySubMode } from "@/lib/analysis-history";
 
 type TabKey = "all" | HistoryMode;
@@ -95,6 +96,7 @@ function getTargetPath(mode: HistoryMode): string {
 export function TopNavBar() {
   const { collapsed } = useSidebar();
   const { history, removeRecord, markRecordSeen, setPendingRecord } = useHistory();
+  const { theme, toggle: toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -186,6 +188,18 @@ export function TopNavBar() {
       }`}
     >
       <div className="flex items-center gap-3">
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-surface-container-low transition-colors"
+          title={theme === "dark" ? "Açık moda geç" : "Koyu moda geç"}
+          aria-label="Tema değiştir"
+        >
+          <span className="material-symbols-outlined text-on-surface-variant text-[22px]">
+            {theme === "dark" ? "light_mode" : "dark_mode"}
+          </span>
+        </button>
+
         {/* History Dropdown */}
         <div ref={dropdownRef} className="relative">
           <button

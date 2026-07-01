@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import { SidebarProvider, useSidebar } from "./SidebarContext";
 import { HistoryProvider } from "./HistoryContext";
+import { ThemeProvider } from "./ThemeContext";
 import { Sidebar } from "./Sidebar";
 import { TopNavBar } from "./TopNavBar";
 
@@ -26,10 +27,12 @@ function ShellInner({ children }: { children: ReactNode }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider>
-      <HistoryProvider>
-        <ShellInner>{children}</ShellInner>
-      </HistoryProvider>
-    </SidebarProvider>
+    <ThemeProvider>
+      <SidebarProvider>
+        <HistoryProvider>
+          <ShellInner>{children}</ShellInner>
+        </HistoryProvider>
+      </SidebarProvider>
+    </ThemeProvider>
   );
 }

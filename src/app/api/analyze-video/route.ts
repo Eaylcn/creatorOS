@@ -108,10 +108,15 @@ Görevin: Verilen video transkriptini analiz edip aşağıdaki paketi JSON forma
 
   // Social links injection
   const linkEntries = Object.entries(req.socialLinks).filter(([, v]) => v.trim() !== "");
-  if (linkEntries.length > 0) {
-    prompt += `\n\n### Sosyal Medya Linkleri
-Açıklamaların summary bölümünün sonuna şu linkleri "Sosyal Medya" başlığıyla ekle:
-${linkEntries.map(([platform, url]) => `- ${platform}: ${url}`).join("\n")}`;
+  const customLinks = (req.customLinks ?? []).filter((l) => l.title.trim() && l.url.trim());
+  const allLinks = [
+    ...linkEntries.map(([platform, url]) => `- ${platform}: ${url}`),
+    ...customLinks.map((l) => `- ${l.title}: ${l.url}`),
+  ];
+  if (allLinks.length > 0) {
+    prompt += `\n\n### Sosyal Medya & Özel Linkler
+Açıklamaların summary bölümünün sonuna şu linkleri "Bağlantılar" başlığıyla ekle:
+${allLinks.join("\n")}`;
   }
 
   prompt += `

@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DictionaryPicker } from "@/components/DictionaryPicker";
+
+interface SavedNote {
+  id: string;
+  name: string;
+  content: string;
+}
 
 interface ShortsModeInputProps {
   title: string;
@@ -41,6 +47,15 @@ export function ShortsModeInput({
   const [isFetching, setIsFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [fetchLang, setFetchLang] = useState<string | null>(null);
+  const [savedNotes, setSavedNotes] = useState<SavedNote[]>([]);
+  const [showNotePicker, setShowNotePicker] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("creatoros_saved_notes");
+      if (raw) setSavedNotes(JSON.parse(raw));
+    } catch { /* empty */ }
+  }, []);
 
   const handleFetchTranscript = async () => {
     if (!youtubeUrl.trim()) return;
@@ -215,9 +230,43 @@ export function ShortsModeInput({
 
           {/* Additional Notes */}
           <div>
-            <label className="text-[0.6875rem] font-bold text-on-surface-variant uppercase tracking-widest mb-2 block">
-              Ek Notlar (opsiyonel)
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-[0.6875rem] font-bold text-on-surface-variant uppercase tracking-widest">
+                Ek Notlar (opsiyonel)
+              </label>
+              {savedNotes.length > 0 && (
+                <div className="relative">
+                  <button
+                    onClick={() => setShowNotePicker(!showNotePicker)}
+                    className="text-[0.75rem] font-bold text-primary hover:text-primary-container transition-colors flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">sticky_note_2</span>
+                    Kayıtlı Notlar
+                    <span className="material-symbols-outlined text-[14px]">
+                      {showNotePicker ? "expand_less" : "expand_more"}
+                    </span>
+                  </button>
+                  {showNotePicker && (
+                    <div className="absolute right-0 top-full mt-1 z-20 bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/[0.15] p-2 min-w-[240px] max-h-[200px] overflow-y-auto">
+                      {savedNotes.map((sn) => (
+                        <button
+                          key={sn.id}
+                          onClick={() => {
+                            const separator = notes.trim() ? "\n" : "";
+                            onNotesChange(notes + separator + sn.content);
+                            setShowNotePicker(false);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-variant/30 transition-colors"
+                        >
+                          <div className="text-[0.8125rem] font-medium text-on-surface">{sn.name}</div>
+                          <div className="text-[0.6875rem] text-on-surface-variant/60 truncate">{sn.content.slice(0, 50)}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <textarea
               value={notes}
               onChange={(e) => onNotesChange(e.target.value)}
